@@ -403,7 +403,7 @@ function renderHero(){
     const diff = s.score - prev.score;
     change = {num:(diff>0?'+':'')+diff+' pts', delta:'vs. scan of '+fmtShort(prev.date), dir: diff>0?'good':diff<0?'bad':'flat'};
   }
-  const accountText = (D.accounts && D.accounts[0]) ? D.accounts[0].name+' · '+D.accounts[0].id : D.customer;
+  const accountText = (D.accounts && D.accounts[0]) ? D.accounts[0].name+' · '+D.accounts[0].id : D.organization || D.customer;
   $('statStrip').innerHTML = `
     <div class="stat-group">
       <div class="stat-group-label">Open findings — ${esc(accountText)}</div>

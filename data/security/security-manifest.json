@@ -1,6 +1,6 @@
 {
  "schema": "1.0",
- "customer": "Sample Company",
+ "organization": "Sample Company",
  "scans": [
   {
    "date": "2026-07-19",

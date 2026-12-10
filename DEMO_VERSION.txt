@@ -1,2 +1,2 @@
-Release: v0.1-5-g17aec32-dirty
-Built: 2026-12-08
+Release: 672fd1a-dirty
+Built: 2026-12-10
