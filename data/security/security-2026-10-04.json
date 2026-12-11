@@ -147,7 +147,7 @@
  "accounts": [
   {
    "id": "123456780001",
-   "name": "acme-prod",
+   "name": "Sample Company",
    "score": 66,
    "open": 13,
    "critical": 1,

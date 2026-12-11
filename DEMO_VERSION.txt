@@ -1,2 +1,2 @@
-Release: 672fd1a-dirty
-Built: 2026-12-10
+Release: 0548a19-dirty
+Built: 2026-12-11
