@@ -608,9 +608,9 @@
     "Archive older logs to S3"
    ],
    "cost": {
-    "label": "Free",
-    "level": 0,
-    "note": "Setting retention has no charge. Archiving to S3 adds storage cost.",
+    "label": "$",
+    "level": 1,
+    "note": "Setting retention has no charge. Longer retention increases log storage charges, and archiving to S3 adds storage cost.",
     "url": "https://aws.amazon.com/cloudwatch/pricing/",
     "reviewed": "2026-12-08"
    },
