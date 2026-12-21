@@ -107,7 +107,7 @@
   .meter-readout{text-align:center; margin-top:-6px;}
   .meter-readout .val{font-family:var(--mono); font-size:30px; font-weight:700; color:var(--purple);}
   .meter-readout .lbl{font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; margin-top:2px;}
-  .meter-readout .counts{font-family:var(--mono); font-size:11px; color:var(--text-dim); margin-top:6px;}
+  .meter-readout .counts{font-family:var(--mono); font-size:11px; color:var(--text-dim); margin-top:6px; white-space:pre-line;}
   .meter-readout .counts.link{cursor:pointer; text-decoration:underline dotted;}
   .btn-toggle{font-family:var(--mono); font-size:12px; font-weight:600; padding:8px 14px; border-radius:var(--radius); border:1px solid var(--border); background:var(--panel); color:var(--text); cursor:pointer;}
   .btn-toggle:hover{border-color:var(--purple);}
@@ -328,8 +328,8 @@
       <select id="fReg" class="filter-select"><option value="all">All</option></select></div>
     <div class="grp"><label class="filter-label" for="fFw">Framework</label>
       <select id="fFw" class="filter-select"><option value="all">All</option></select></div>
-    <div class="grp"><label class="filter-label" for="fStt">Status</label>
-      <select id="fStt" class="filter-select"><option value="open">Open</option><option value="fixed">Fixed</option><option value="all">All</option></select>
+    <div class="grp"><label class="filter-label" for="fStt">Show</label>
+      <select id="fStt" class="filter-select"><option value="open">Open (failing)</option><option value="fixed">Fixed (now passing)</option><option value="all">All findings</option></select>
   </div>
   <div class="count-note" id="countNote"></div>
   <div class="service-grid" id="findGrid"><div class="load-state">Loading scan results…</div></div>
@@ -431,7 +431,7 @@ function renderHero(){
   const s = D.summary;
   const prev = H.length>1 ? H[H.length-2] : null;
   let change = {num:'n/a', delta:'no earlier scan', dir:'flat'};
-  if(prev && s.score!=null && prev.score!=null){
+  if(prev && s.score!=null && prev.score!=null && prev.v===D.scoring_version){
     const diff = s.score - prev.score;
     change = {num:(diff>0?'+':'')+diff+' pts', delta:'vs. scan of '+fmtShort(prev.date), dir: diff>0?'good':diff<0?'bad':'flat'};
   }
@@ -439,7 +439,7 @@ function renderHero(){
   $('orgName').textContent = [D.organization || D.customer, acct ? 'Account '+acct : ''].filter(Boolean).join(' · ');
   $('statStrip').innerHTML = `
     <div class="stat-group">
-      <div class="stat-group-label">Open findings · ${s.open}${s.failed!=null && s.open>s.failed ? ' ('+s.failed+' failed, '+(s.open-s.failed)+' not scored)' : ''}</div>
+      <div class="stat-group-label">Open findings · ${s.open}${s.failed!=null && s.open>s.failed ? ' ('+s.failed+' failed, '+(s.open-s.failed)+' optional)' : ''}</div>
       <div class="stat-group-row c4">
         ${statCard('Critical', s.critical, s.critical?'needs attention':'none open', s.critical?'bad':'flat', s.critical?'var(--danger)':'')}
         ${statCard('High', s.high, s.high?'fix soon':'none open', 'flat', s.high?'var(--warn)':'')}
@@ -452,13 +452,14 @@ function renderHero(){
       <div class="stat-group-row c3">
         ${statCard('Score change', change.num, change.delta, change.dir)}
         ${statCard('Fixed recently', s.fixed_recent, 'last 30 days', s.fixed_recent?'good':'flat')}
-        ${statCard('Checks not run', s.checks_not_run, s.checks_not_run?'see below':(s.not_applicable?s.not_applicable+' not applicable':'all checks ran'), s.checks_not_run?'bad':'flat')}
+        ${statCard('Checks not run', s.checks_not_run, s.checks_not_run?'see below':'all checks ran', s.checks_not_run?'bad':'flat')}
       </div>
     </div>`;
     const totalChecks = (D.catalog||[]).length;
     const notScored = s.applicable==null ? 0 : totalChecks - s.applicable;
     $('meterLbl').textContent = 'security score · '+totalChecks+' checks';
-    $('meterCounts').textContent = s.applicable==null ? '' : s.passed+' passed · '+s.failed+' failed'+(notScored ? ' · '+notScored+' not scored' : '');
+    const naN = s.not_applicable||0, notRunN = s.checks_not_run||0, optN = Math.max(0, notScored - naN - notRunN);
+    $('meterCounts').textContent = s.applicable==null ? '' : [s.passed+' passed', s.failed+' failed', optN ? optN+' optional (off)' : '', naN ? naN+' not applicable' : '', notRunN ? notRunN+' could not run' : ''].filter(Boolean).join(' · ');
     $('meterCounts').title = 'Each check counts the same. Score = passed ÷ (passed + failed). Not scored: not applicable, could not run, or an optional service that is off.';
   drawMeter(s.score);
 }
